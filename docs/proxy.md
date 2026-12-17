@@ -14,6 +14,7 @@ A flag wins over the environment. `--data-dir` works on every command:
 | --- | --- | --- | --- |
 | `--data-dir` | `SIWC_PROXY_DATA_DIR` | per-user data dir (`platformdirs`, app `siwc-proxy`; for example `~/.local/share/siwc-proxy`, or `%LOCALAPPDATA%\siwc-proxy` on Windows) | Credentials, host identity, generated key |
 | — | `SIWC_PROXY_API_KEY` | generated into `<data-dir>/proxy_key` | Local bearer key clients must send |
+| — | `SIWC_PROXY_UPSTREAM_PROXY` | direct | Optional HTTP proxy URL for OpenAI sign-in, token, and API requests. Local CLI requests always connect directly. |
 | `--host` | `SIWC_PROXY_HOST` | `127.0.0.1` | Interface to bind. Non-loopback prints a warning; see below. |
 | `--port` | `SIWC_PROXY_PORT` | `8787` | Port for the API **and** the OAuth callback |
 | `--allowed-host` (repeatable) | `SIWC_PROXY_ALLOWED_HOSTS` (comma-separated) | none | Extra `Host` headers to accept (see below) |

@@ -54,6 +54,10 @@ def test_token_when_signed_out(tmp_path):
 
 
 def test_logout_without_network_still_clears_locally(directory, monkeypatch):
+    async def offline(self):
+        raise httpx2.ConnectError("offline")
+
+    monkeypatch.setattr(ChatGPTAuth, "server_metadata", offline)
     monkeypatch.setattr("siwc_proxy.auth.backoff", lambda attempt: 0)
     result = invoke(directory, "logout")
     assert result.exit_code == 0

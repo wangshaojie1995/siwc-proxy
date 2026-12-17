@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     port: int = Field(8787, ge=1, le=65535)
     data_dir: Path = Field(default_factory=default_data_dir)
     api_key: SecretStr | None = None
+    upstream_proxy: SecretStr | None = None
     # Extra Host header values accepted besides loopback; "name" matches any port, "*" disables the check.
     allowed_hosts: Annotated[list[str], NoDecode] = []
     strict: bool = False
@@ -41,6 +42,10 @@ class Settings(BaseSettings):
     @classmethod
     def resolve(cls, value):
         return Path(value).expanduser().resolve()
+
+    @property
+    def upstream_proxy_url(self):
+        return self.upstream_proxy.get_secret_value() if self.upstream_proxy else None
 
     @property
     def origin(self):

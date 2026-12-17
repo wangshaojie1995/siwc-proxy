@@ -1,0 +1,19 @@
+services:
+  siwc-proxy:
+    build: .
+    container_name: siwc-proxy
+    restart: unless-stopped
+    network_mode: bridge
+    ports:
+      # Keep the OAuth loopback callback on the same port as the published API.
+      - "${SIWC_PROXY_PORT:-28787}:${SIWC_PROXY_PORT:-28787}"
+    environment:
+      SIWC_PROXY_PORT: "${SIWC_PROXY_PORT:-28787}"
+      SIWC_PROXY_ALLOWED_HOSTS: "${SIWC_PROXY_ALLOWED_HOSTS:-*}"
+      SIWC_PROXY_API_KEY:
+      SIWC_PROXY_UPSTREAM_PROXY:
+    volumes:
+      - siwc-data:/data
+
+volumes:
+  siwc-data:

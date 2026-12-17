@@ -201,7 +201,8 @@ def create_app(settings=None, *, transport=None, api_key=None):
         auth.serving, auth.signed_in = True, anyio.Event()
         timeout = httpx2.Timeout(30, read=settings.read_timeout)
         # The transport retries connection failures, before any request is sent.
-        upstream_transport = transport or httpx2.AsyncHTTPTransport(retries=MAX_RETRIES)
+        upstream_transport = transport or httpx2.AsyncHTTPTransport(
+            retries=MAX_RETRIES, proxy=settings.upstream_proxy_url)
         async with httpx2.AsyncClient(transport=upstream_transport, trust_env=False, follow_redirects=False,
                                      timeout=timeout) as client:
             app.state.upstream = client

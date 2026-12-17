@@ -80,6 +80,8 @@ class ChatGPTAuth:
         self.http = {"trust_env": False, "timeout": timeout}
         if transport is not None:
             self.http["transport"] = transport
+        elif settings.upstream_proxy_url:
+            self.http["proxy"] = settings.upstream_proxy_url
         self.cache = MemoryCache()
         self.metadata = {}
         self.launches = {}

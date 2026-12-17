@@ -667,3 +667,23 @@ def test_healthz_needs_no_key(directory):
     app = create_app(Settings(data_dir=directory, api_key=KEY))
     with TestClient(app, base_url=BASE) as client:
         assert client.get("/healthz").json() == {"status": "ok", "service": "siwc-proxy"}
+
+
+@pytest.mark.parametrize("proxy", [None, "http://proxy.example:3128"])
+def test_only_explicit_upstream_proxy_applies_to_oauth_and_api(directory, fake, monkeypatch, proxy):
+    monkeypatch.setenv("HTTPS_PROXY", "http://unrelated.example:8080")
+    if proxy:
+        monkeypatch.setenv("SIWC_PROXY_UPSTREAM_PROXY", proxy)
+    else:
+        monkeypatch.delenv("SIWC_PROXY_UPSTREAM_PROXY", raising=False)
+
+    def transport(**options):
+        assert options.get("proxy") == proxy
+        return fake.transport
+
+    monkeypatch.setattr(httpx2, "AsyncHTTPTransport", transport)
+    app = create_app(Settings(data_dir=directory, api_key=KEY))
+    assert app.state.auth.http.get("proxy") == proxy
+    assert app.state.auth.http["trust_env"] is False
+    with TestClient(app, base_url=BASE, headers=HEADERS) as client:
+        assert client.post("/v1/chat/completions", json=BODY).status_code == 200

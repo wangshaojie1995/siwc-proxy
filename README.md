@@ -77,6 +77,38 @@ siwc-proxy status --show-key
 Or choose your own key with `SIWC_PROXY_API_KEY`. The key only protects the
 local proxy; it is never sent to OpenAI.
 
+### Docker Compose
+
+From the repository root, build and start the `siwc-proxy` container:
+
+```bash
+docker compose up -d --build --wait
+curl http://127.0.0.1:28787/healthz
+docker compose exec siwc-proxy siwc-proxy login --remote
+docker compose exec siwc-proxy siwc-proxy status --show-key
+```
+
+Open the sign-in link and paste the full callback address back into the terminal,
+even if the browser cannot load it. If your browser runs on the Docker host, you
+can use `login --no-browser` instead and open the link for an automatic callback.
+Use the local key from `status --show-key` with `http://<docker-host>:28787/v1`.
+
+> [!WARNING]
+> Compose publishes port `28787` on all host interfaces and accepts any HTTP
+> `Host` header by default. API requests still require the key. HTTP traffic
+> is unencrypted, so restrict access to your own devices on a trusted network.
+
+To change the port, set `SIWC_PROXY_PORT` in a `.env` file next to
+`docker-compose.yml` and run `docker compose up -d` again. Compose uses the same
+port inside and outside the container for the OAuth callback. You can also set
+`SIWC_PROXY_ALLOWED_HOSTS` to a comma-separated list of hostnames or IP addresses
+and `SIWC_PROXY_API_KEY` to your own key. If your network requires an outbound
+proxy, set `SIWC_PROXY_UPSTREAM_PROXY` to a trusted proxy URL reachable from
+the container. Inside the container, `127.0.0.1` refers to the container itself.
+
+The `siwc-data` volume keeps credentials and the generated key across container
+rebuilds and `docker compose down`. Adding `-v` to `down` deletes that volume.
+
 ### More ways to run it
 
 - **Without installing:** `uvx siwc-proxy serve`. Put `uvx` in front of every
